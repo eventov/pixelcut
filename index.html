@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PixelCut Live</title>
+<meta name="claude:search" content="A TikTok-live style 3D gift game overlay: each gift drops the viewer's avatar onto a wooden cutting board as one soft block, and a chef's knife chops it column by column and row by row into a pixel grid until the picture is revealed. Terrazzo teal background, a pink shelf of today's cuts, a NEXT queue and gift cards with resolutions.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lilita+One&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+:root{--u:min(1vw,.5625vh);--bg:#4b726e;--acc:#f59a2e;--title:#fff6e4;--name:#ffd23f;--shelf:#e6c3b0;--ink:#3a1d0e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+html{font-synthesis:none}
+.lil,.chip,.plate,.nm,#thMsg{unicode-bidi:plaintext}
+body{background-color:var(--bg);background-size:calc(var(--u)*60) calc(var(--u)*60);color:#fff;font:900 calc(var(--u)*3) Nunito,Fredoka,system-ui,sans-serif;display:flex;justify-content:center}
+body.transparent{background:transparent!important}
+.lil{font-family:"Lilita One",Fredoka,Impact,sans-serif;font-weight:700;-webkit-text-stroke:calc(var(--u)*.9) var(--ink);paint-order:stroke fill;text-shadow:0 calc(var(--u)*.6) 0 var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{width:calc(var(--u)*100);height:100%;display:flex;flex-direction:column;position:relative}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<style>
+#shelf{position:relative;height:calc(var(--u)*36);flex:none;display:flex}
+#wall{flex:1;position:relative;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--shelf),#fff 12%),var(--shelf) 55%,color-mix(in srgb,var(--shelf),#000 8%))}
+#wall::before{content:"";position:absolute;left:8%;right:8%;top:calc(var(--u)*7.6);height:calc(var(--u)*.5);background:#fff8;border-radius:9em}
+#cam{flex:none;width:0;background:transparent}
+#shelf h2{position:absolute;left:0;right:0;top:calc(var(--u)*4.6);margin:0;text-align:center;font-size:calc(var(--u)*4.4);color:#fff;z-index:2;-webkit-text-stroke-width:calc(var(--u)*.7);text-shadow:0 calc(var(--u)*.4) 0 var(--ink)}
+.px{position:absolute;width:calc(var(--u)*1.6);height:calc(var(--u)*1.6);background:#fff;opacity:.35;animation:fl 6s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translateY(calc(var(--u)*-3)) rotate(25deg)}}
+#ledge{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*6.5);background:linear-gradient(#6b3d1f,#4a2712 40%,#3a1d0e);box-shadow:0 calc(var(--u)*-.6) 0 #8a5530 inset}
+#cuts{position:absolute;left:calc(var(--u)*3);right:calc(var(--u)*3);bottom:calc(var(--u)*1.2);display:flex;gap:calc(var(--u)*1.8);align-items:flex-end;overflow:hidden;z-index:2}
+.cut{flex:none;width:calc(var(--u)*17);display:grid;justify-items:center;animation:drop .6s cubic-bezier(.3,1.6,.5,1)}
+.slab{width:calc(var(--u)*15.5);height:calc(var(--u)*12);perspective:calc(var(--u)*40)}
+.slab canvas{display:block;width:100%;height:100%;border-radius:calc(var(--u)*.7);transform:rotateX(34deg) rotateZ(-6deg);transform-origin:50% 100%;box-shadow:0 calc(var(--u)*1.4) 0 rgba(0,0,0,.45),calc(var(--u)*.4) calc(var(--u)*2) calc(var(--u)*1.2) rgba(0,0,0,.35)}
+.plate{margin-top:calc(var(--u)*1.2);background:#fbeee0;color:var(--ink);border-radius:calc(var(--u)*.8);font:900 calc(var(--u)*1.9) Nunito,Fredoka,sans-serif;padding:calc(var(--u)*.2) calc(var(--u)*.8);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-shadow:0 calc(var(--u)*.3) 0 #0005}
+@keyframes drop{from{transform:translateY(calc(var(--u)*-20));opacity:0}}
+</style>
+<div id="app">
+<div id="shelf"><div id="wall"><h2 class="lil" id="shelfTitle">TODAY'S CUTS</h2><div id="ledge"></div><div id="cuts"></div></div><div id="cam"></div></div>
+
+<style>
+#head{height:calc(var(--u)*20);display:flex;align-items:center;justify-content:center;flex:none;position:relative;z-index:2}
+#ask{text-align:center;display:grid;justify-items:center}
+#ask h1{margin:0;font-size:calc(var(--u)*9.4);line-height:1;color:var(--title);-webkit-text-stroke-width:calc(var(--u)*1.2);text-shadow:0 calc(var(--u)*.9) 0 var(--ink)}
+.pill{display:flex;align-items:center;gap:calc(var(--u)*1);background:linear-gradient(#ffb24a,var(--acc));border:calc(var(--u)*.6) solid #fff1d6;border-radius:99em;padding:calc(var(--u)*.3) calc(var(--u)*3) calc(var(--u)*.3) calc(var(--u)*1.6);font-size:calc(var(--u)*3.5);margin-top:calc(var(--u)*1.2);box-shadow:0 calc(var(--u)*.6) 0 #0004;-webkit-text-stroke-width:calc(var(--u)*.6);text-shadow:0 calc(var(--u)*.35) 0 var(--ink)}
+.pill img,.chip img{width:calc(var(--u)*4);height:calc(var(--u)*4);object-fit:contain}
+#thanks{display:none;align-items:center;gap:calc(var(--u)*2);background:linear-gradient(#2d1b12ee,#1d110bee);border:calc(var(--u)*.4) solid #ffffff22;border-radius:99em;padding:calc(var(--u)*1.2) calc(var(--u)*5) calc(var(--u)*1.2) calc(var(--u)*1.2);max-width:94%;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+#thanks canvas{width:calc(var(--u)*11);height:calc(var(--u)*11);border-radius:50%;border:calc(var(--u)*.8) solid var(--acc);box-shadow:0 0 0 calc(var(--u)*.5) #fff1d6;flex:none}
+#thName{display:block;font-size:calc(var(--u)*6.6);line-height:1.05;color:var(--name);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#thMsg{font-size:calc(var(--u)*2.7);-webkit-text-stroke-width:calc(var(--u)*.5);text-shadow:none}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+#stage{position:relative;flex:1;margin-top:calc(var(--u)*-6)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stats{position:absolute;left:0;right:0;bottom:calc(var(--u)*1);text-align:center;pointer-events:none;display:grid;justify-items:center}
+#nCuts{font-size:calc(var(--u)*3.4);-webkit-text-stroke-width:calc(var(--u)*.6)}
+#nPix{font-size:calc(var(--u)*9.4);line-height:1;-webkit-text-stroke-width:calc(var(--u)*1.2);text-shadow:0 calc(var(--u)*.8) 0 var(--ink)}
+#nPix.bump{animation:bump .18s}
+@keyframes bump{50%{transform:scale(1.06)}}
+</style>
+<div id="head">
+  <div id="ask"><h1 class="lil" id="title">WHO IS THIS?</h1><div class="pill lil" id="tierPill"><span id="pillTxt">SEND A GIFT</span></div></div>
+  <div id="thanks"><canvas id="thAv" width="128" height="128"></canvas><div><b class="lil" id="thName"></b><span class="lil" id="thMsg"></span></div></div>
+</div>
+<div id="stage"><canvas id="gl"></canvas><canvas id="fx"></canvas>
+  <div id="stats"><span class="lil" id="nCuts">0 CUTS</span><span class="lil" id="nPix">1 PIXEL</span></div>
+</div>
+
+<style>
+#next{display:flex;gap:calc(var(--u)*1.2);align-items:center;padding:0 calc(var(--u)*2.4);overflow:hidden;height:calc(var(--u)*6.4);flex:none}
+#next>em{font:700 calc(var(--u)*3.6) "Lilita One",Fredoka,sans-serif;font-style:normal;color:var(--name)}
+#queue{display:flex;gap:calc(var(--u)*1.2)}
+.chip{flex:none;display:flex;align-items:center;gap:calc(var(--u)*.6);background:#3a1d0ecc;border-radius:99em;padding:calc(var(--u)*.4) calc(var(--u)*2) calc(var(--u)*.4) calc(var(--u)*.8);max-width:calc(var(--u)*24);font-size:calc(var(--u)*2.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip img{width:calc(var(--u)*3.2);height:calc(var(--u)*3.2)}
+#legend{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:calc(var(--u)*1.4);padding:calc(var(--u)*.8) calc(var(--u)*2.4) calc(var(--u)*4);flex:none}
+.g{background:linear-gradient(#4a2c19,#2e1a0e);border:calc(var(--u)*.55) solid #f0bb4a;border-radius:calc(var(--u)*2);padding:calc(var(--u)*1.2) calc(var(--u)*1);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:calc(var(--u)*.8);align-items:center;box-shadow:0 calc(var(--u)*.7) 0 #0006;cursor:default}
+.g.click{cursor:pointer}.g.click:active{transform:translateY(calc(var(--u)*.4))}
+.g .ic{grid-row:1/3;width:calc(var(--u)*7);height:calc(var(--u)*7);object-fit:contain;display:block}
+.g .co{font:700 calc(var(--u)*3) "Lilita One",Fredoka,sans-serif;color:#fff;display:flex;align-items:center;gap:calc(var(--u)*.6)}
+.g .co::after{content:"";width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe58a,#f0a818)}
+.g .nm{font-size:calc(var(--u)*2.2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f3e2cf}
+.g .rs{grid-column:1/3;text-align:center;font:700 calc(var(--u)*3.4) "Lilita One",Fredoka,sans-serif;color:#fff;margin-top:calc(var(--u)*.4)}
+#conn{position:fixed;left:8px;bottom:8px;font:12px Nunito,Fredoka,sans-serif;background:#000a;padding:4px 8px;border-radius:6px}
+#tap{position:fixed;right:8px;top:8px;font:13px Nunito,Fredoka,sans-serif;background:#000b;padding:6px 10px;border-radius:8px}
+#demoNote{position:absolute;right:calc(var(--u)*2.4);bottom:calc(var(--u)*.8);font:800 calc(var(--u)*1.9) Nunito,Fredoka,sans-serif;opacity:.7}
+</style>
+<div id="next"><em id="nextWord" class="lil" style="-webkit-text-stroke-width:calc(var(--u)*.5)">NEXT</em><div id="queue"></div></div>
+<div id="legend"></div>
+<div id="demoNote" class="hide">Demo: tap a gift card. Names and avatars are made up.</div>
+</div>
+<div id="conn" class="hide">connecting…</div>
+<div id="tap" class="hide">click once for sound</div>
+
+<script>window.PIXELCUT_HOSTED = 1;</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const $ = id => document.getElementById(id);
+let cfg = null, catalog = {};
+const DEMO = window.PIXELCUT_DEMO || null;
+// hosted mode: this page lives on a public site (for TikTok LIVE Studio) and talks to the app on this PC
+const SRV = window.PIXELCUT_HOSTED ? (new URLSearchParams(location.search).get('server') || 'http://127.0.0.1:3939').replace(/\/+$/, '') : '';
+const srv = p => (typeof p === 'string' && p.startsWith('/')) ? SRV + p : p;
+
+/* ---------------- background: terrazzo ---------------- */
+function terrazzo(base) {
+  const c = document.createElement('canvas'); c.width = c.height = 600; const x = c.getContext('2d');
+  x.fillStyle = base; x.fillRect(0, 0, 600, 600);
+  let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const cols = ['#f3e8cc', '#ffffff', '#ecc0a0', '#2f4f4b', '#86aaa4', '#f7d9b0', '#d9e7e2'];
+  for (let i = 0; i < 260; i++) {
+    const rad = 1.5 + Math.pow(r(), 3) * 14, px = r() * 600, py = r() * 600;
+    x.filter = r() < .35 ? `blur(${1 + r() * 3}px)` : 'none';
+    x.globalAlpha = .45 + r() * .5; x.fillStyle = cols[Math.floor(r() * cols.length)];
+    for (const [dx, dy] of [[0, 0], [600, 0], [-600, 0], [0, 600], [0, -600]]) { x.beginPath(); x.ellipse(px + dx, py + dy, rad, rad * (.7 + r() * .3), r() * 3, 0, 7); x.fill(); }
+  }
+  return c.toDataURL('image/png');
+}
+function wallPixels() {
+  const w = $('wall'); w.querySelectorAll('.px').forEach(e => e.remove());
+  for (let i = 0; i < 14; i++) {
+    const d = document.createElement('i'); d.className = 'px';
+    d.style.left = (Math.random() * 96) + '%'; d.style.top = (8 + Math.random() * 55) + '%';
+    d.style.animationDelay = (-Math.random() * 6) + 's'; d.style.opacity = (.15 + Math.random() * .35).toFixed(2);
+    w.prepend(d);
+  }
+}
+
+/* ---------------- three scene ---------------- */
+const gl = $('gl'), fx = $('fx'), fxc = fx.getContext('2d');
+const R = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 2));
+R.outputColorSpace = THREE.SRGBColorSpace;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const S = new THREE.Scene();
+S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(R), .04).texture;
+const C = new THREE.PerspectiveCamera(30, 1, .1, 200);
+S.add(new THREE.HemisphereLight(0xfff4e6, 0x4a3020, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+sun.position.set(-3, 12, 5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 }); sun.shadow.radius = 4; sun.shadow.bias = -.0005;
+S.add(sun);
+
+// board
+const woodCanvas = document.createElement('canvas'); woodCanvas.width = 512; woodCanvas.height = 1024;
+const woodTex = new THREE.CanvasTexture(woodCanvas); woodTex.colorSpace = THREE.SRGBColorSpace; woodTex.anisotropy = 8;
+function paintWood(color) {
+  const x = woodCanvas.getContext('2d'), W = 512, H = 1024;
+  x.fillStyle = color; x.fillRect(0, 0, W, H);
+  let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 220; i++) {
+    const y = r() * H, a = r() * .22;
+    x.strokeStyle = r() < .5 ? `rgba(80,40,15,${a})` : `rgba(255,220,170,${a * .7})`; x.lineWidth = .6 + r() * 2.6;
+    x.beginPath(); x.moveTo(0, y);
+    for (let k = 1; k <= 8; k++) x.lineTo(k * W / 8, y + Math.sin(k * 1.3 + i) * (2 + r() * 6));
+    x.stroke();
+  }
+  for (let i = 0; i < 4; i++) { const cx = r() * W, cy = r() * H; for (let k = 1; k < 6; k++) { x.strokeStyle = `rgba(80,40,15,${.18 - k * .025})`; x.lineWidth = 1.5; x.beginPath(); x.ellipse(cx, cy, k * 10, k * 4, 0, 0, 7); x.stroke(); } }
+  woodTex.needsUpdate = true;
+}
+const boardTop = new THREE.MeshStandardMaterial({ map: woodTex, roughness: .75, envMapIntensity: .5 });
+const board = new THREE.Mesh(new RoundedBoxGeometry(8.8, .4, 9.8, 4, .18), boardTop);
+board.position.set(0, -.2, .15); board.receiveShadow = true; S.add(board);
+
+// chef's knife (blade in local XY plane, length along +x, edge at y=0)
+const knife = new THREE.Group(), kb = new THREE.Group(); knife.add(kb); S.add(knife);
+const bladeShape = new THREE.Shape();
+bladeShape.moveTo(0, 0); bladeShape.lineTo(4.6, 0);
+bladeShape.quadraticCurveTo(6.3, .02, 6.95, .62);
+bladeShape.quadraticCurveTo(5.9, 1.28, 4.2, 1.36); bladeShape.lineTo(0, 1.36); bladeShape.lineTo(0, 0);
+const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: .02, bevelEnabled: true, bevelThickness: .012, bevelSize: .012, bevelSegments: 2, curveSegments: 24 });
+bladeGeo.translate(0, 0, -.01);
+const steel = new THREE.MeshStandardMaterial({ color: 0xbfc7ce, metalness: 1, roughness: .28, envMapIntensity: 1 });
+const blade = new THREE.Mesh(bladeGeo, steel); blade.castShadow = true; kb.add(blade);
+const goldMat = new THREE.MeshStandardMaterial({ color: 0xe2b33c, metalness: 1, roughness: .3 });
+const bolster = new THREE.Mesh(new RoundedBoxGeometry(.22, 1.12, .2, 2, .05), goldMat); bolster.position.set(-.1, .72, 0); kb.add(bolster);
+const handleMat = new THREE.MeshStandardMaterial({ color: 0x2c4a86, roughness: .45, envMapIntensity: .8 });
+const handle = new THREE.Mesh(new RoundedBoxGeometry(2.9, .62, .3, 4, .14), handleMat); handle.position.set(-1.65, .84, 0); handle.castShadow = true; kb.add(handle);
+const rivetMat = new THREE.MeshStandardMaterial({ color: 0xd8dde2, metalness: 1, roughness: .25 });
+for (const rx of [-.8, -1.65, -2.5]) for (const z of [-.16, .16]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .02, 12), rivetMat); r.rotation.x = Math.PI / 2; r.position.set(rx, .84, z); kb.add(r); }
+knife.visible = false;
+function knifeMode(axis) { knife.rotation.y = axis === 'x' ? Math.PI / 2 : 0; }
+
+/* rounded pieces: one instance per piece, true rounded corners at any size (vertex shader) */
+const R0 = .2, CORE = .5 - R0;
+function roundify(mat) {
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uRad = { value: .16 };
+    sh.vertexShader = 'attribute vec3 aSize;\nuniform float uRad;\n' + sh.vertexShader.replace('#include <begin_vertex>', `
+      vec3 hs = aSize * .5;
+      float rr = min(uRad, min(hs.x, min(hs.y, hs.z)) * .42);
+      vec3 cl = clamp(position, vec3(-${CORE}), vec3(${CORE}));
+      vec3 transformed = cl / ${CORE} * (hs - rr) + (position - cl) * (rr / ${R0});`);
+  };
+  return mat;
+}
+const pieceGeo = new RoundedBoxGeometry(1, 1, 1, 3, R0);
+let mesh = null;
+function makeMesh(max) {
+  if (mesh) { S.remove(mesh); mesh.geometry.dispose(); }
+  const g = pieceGeo.clone();
+  g.setAttribute('aSize', new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3));
+  mesh = new THREE.InstancedMesh(g, roundify(new THREE.MeshStandardMaterial({ roughness: .62, envMapIntensity: .55 })), max);
+  mesh.customDepthMaterial = roundify(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }));
+  mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
+  mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
+  S.add(mesh);
+}
+
+let camTilt = 58;
+function placeCamera() {
+  const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h) return;
+  R.setSize(w, h, false); fx.width = w * devicePixelRatio; fx.height = h * devicePixelRatio;
+  C.aspect = w / h;
+  const t = THREE.MathUtils.degToRad(camTilt), vf = THREE.MathUtils.degToRad(C.fov);
+  let dist = 10.6 / 2 / Math.tan(vf / 2); if (C.aspect < 1) dist /= Math.max(C.aspect, .55);
+  C.position.set(0, Math.sin(t) * dist, Math.cos(t) * dist);
+  C.lookAt(0, -.3, .9); C.updateProjectionMatrix();
+}
+new ResizeObserver(placeCamera).observe(gl);
+
+/* ---------------- look ---------------- */
+let lastBg = '';
+function applyLook() {
+  const L = cfg.look, st = document.documentElement.style;
+  st.setProperty('--bg', L.background); st.setProperty('--acc', L.accent); st.setProperty('--title', L.titleColor);
+  st.setProperty('--name', L.nameColor); st.setProperty('--shelf', L.shelf);
+  if (L.speckles && lastBg !== L.background) { document.body.style.backgroundImage = `url(${terrazzo(L.background)})`; lastBg = L.background; }
+  if (!L.speckles) { document.body.style.backgroundImage = 'none'; lastBg = ''; }
+  document.body.classList.toggle('transparent', !!L.transparent);
+  $('shelf').classList.toggle('hide', !L.showShelf);
+  $('cam').style.width = (L.camSpace || 0) + '%';
+  $('next').classList.toggle('hide', !L.showQueue);
+  $('legend').classList.toggle('hide', !L.showLegend);
+  $('stats').classList.toggle('hide', !L.showStats);
+  $('title').textContent = L.title; $('shelfTitle').textContent = L.shelfTitle; $('nextWord').textContent = L.nextWord || 'NEXT';
+  steel.color.set(L.blade); handleMat.color.set(L.handle); paintWood(L.board);
+  camTilt = L.tilt; renderLegend(); placeCamera();
+}
+const imgUrl = u => !u ? '' : u.startsWith('data:') ? u : srv(u.startsWith('/img') ? u : `/img?u=${encodeURIComponent(u)}`);
+function giftIcon(name) { const g = catalog[String(name).toLowerCase()]; return g?.image ? imgUrl(g.image) : ''; }
+function renderLegend() {
+  if (!cfg) return;
+  const items = Object.entries(cfg.rules).filter(([, r]) => r.legend && r.action !== 'none')
+    .map(([k, r]) => ({ k, r, g: catalog[k] || { name: k, coins: '' } }))
+    .sort((a, b) => (a.g.coins || 0) - (b.g.coins || 0)).slice(0, 5);
+  const L = $('legend'); L.innerHTML = '';
+  for (const { r, g } of items) {
+    const el = document.createElement('div'); el.className = 'g' + (DEMO ? ' click' : ''); el.dataset.gift = g.name;
+    const ic = document.createElement('img'); ic.className = 'ic'; ic.alt = ''; const src = giftIcon(g.name); if (src) ic.src = src; else ic.style.visibility = 'hidden';
+    const co = document.createElement('span'); co.className = 'co'; co.textContent = g.coins;
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.display || g.name;
+    const rs = document.createElement('span'); rs.className = 'rs lil'; rs.textContent = r.label || `${r.resolution}x${r.resolution}`;
+    el.append(ic, co, nm, rs); L.append(el);
+  }
+}
+
+/* ---------------- images ---------------- */
+function letterAvatar(name) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  x.fillStyle = `hsl(${h} 80% 50%)`; x.fillRect(0, 0, 256, 256);
+  x.fillStyle = '#fff'; x.font = 'bold 170px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText((name[0] || '?').toUpperCase(), 128, 140); return c;
+}
+function loadImage(src, name) {
+  return new Promise(res => {
+    if (!src) return res(letterAvatar(name));
+    if (src instanceof HTMLCanvasElement || src instanceof HTMLImageElement) return res(src);
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => res(im); im.onerror = () => res(letterAvatar(name)); im.src = srv(src);
+  });
+}
+function sampleImage(img, N) {
+  const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, s = Math.min(w, h);
+  x.drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, N, N);
+  const d = x.getImageData(0, 0, N, N).data, M = N + 1, sat = [0, 1, 2].map(() => new Float64Array(M * M));
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const p = (j * N + i) * 4;
+    for (let k = 0; k < 3; k++) { const a = sat[k]; a[(j + 1) * M + i + 1] = d[p + k] / 255 + a[j * M + i + 1] + a[(j + 1) * M + i] - a[j * M + i]; }
+  }
+  return { sat, M, canvas: c };
+}
+
+/* ---------------- cutting plan ----------------
+   levels alternate: columns double (knife standing, sweeps left→right), then rows double (knife sideways). */
+function levels(N) {
+  const out = []; let segs = [[0, N]];
+  while (segs.some(([a, b]) => b - a > 1)) {
+    const lv = [], next = [];
+    for (const [a, b] of segs) { if (b - a < 2) { next.push([a, b]); continue; } const m = (a + b) >> 1; lv.push(m - 1); next.push([a, m], [m, b]); }
+    out.push(lv); segs = next;
+  }
+  return out;
+}
+function plan(N) {
+  const xs = levels(N), zs = levels(N), order = [];
+  for (let i = 0; i < Math.max(xs.length, zs.length); i++) {
+    for (const k of xs[i] || []) order.push(['x', k]);
+    for (const k of zs[i] || []) order.push(['z', k]);
+  }
+  return order;
+}
+
+/* ---------------- job state machine: drop → cut → reveal → push off ---------------- */
+const SIZE = 6;
+let cur = null; const queue = []; let busy = false;
+const M4 = new THREE.Matrix4(), col = new THREE.Color();
+const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+const easeOutBack = t => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
+
+async function start(job) {
+  const N = Math.max(2, Math.min(200, job.resolution | 0));
+  const img = await loadImage(job.avatar, job.user);
+  const smp = sampleImage(img, N), order = plan(N);
+  const w = order.map((_, i) => Math.pow(.955, i) + .12), sum = w.reduce((a, b) => a + b, 0);
+  const durs = w.map(v => v / sum * (job.seconds || 12) * 1000);
+  makeMesh(N * N);
+  cur = { job, N, smp, order, durs, step: 0, phase: 0, cx: new Uint8Array(N), cz: new Uint8Array(N),
+          H: cfg.look.thickness, gapK: cfg.look.gap, stage: 'drop', t: 0, ox: 0, oy: 8, kx: 0, ky: 3, kz: 0 };
+  layout(); SFX.play('whoosh');
+  $('ask').style.display = ''; $('thanks').style.display = 'none';
+  const pill = $('tierPill'); pill.querySelector('img')?.remove();
+  const gi = giftIcon(job.gift) || srv(job.giftImage); if (gi) pill.prepend(Object.assign(document.createElement('img'), { src: gi, alt: '' }));
+  $('pillTxt').textContent = job.label || `\u2068${(job.display || job.gift).toUpperCase()}\u2069 · \u2066${N}x${N}\u2069`;
+  renderQueue();
+}
+
+function axisInfo(cuts, N) {
+  // segments along one axis + per-pixel world mapping
+  const seg = []; let s = 0;
+  for (let i = 0; i < N; i++) if (cuts[i] || i === N - 1) { seg.push([s, i + 1]); s = i + 1; }
+  const n = seg.length, gap = n < 2 ? 0 : Math.min(cur.gapK * 2.4 / Math.sqrt(n), .25 * SIZE / n);
+  const su = (SIZE - (n - 1) * gap) / N;
+  return { seg, n, gap, su };
+}
+function layout() {
+  const { N, cx, cz, smp, H } = cur, { sat, M } = smp;
+  const X = axisInfo(cx, N), Z = axisInfo(cz, N);
+  const sizes = mesh.geometry.getAttribute('aSize'); let id = 0;
+  for (let j = 0; j < Z.n; j++) {
+    const [c, d] = Z.seg[j];
+    for (let i = 0; i < X.n; i++, id++) {
+      const [a, b] = X.seg[i], ar = (b - a) * (d - c);
+      const w = (b - a) * X.su, dz = (d - c) * Z.su;
+      M4.makeTranslation(-SIZE / 2 + a * X.su + i * X.gap + w / 2, H / 2, -SIZE / 2 + c * Z.su + j * Z.gap + dz / 2);
+      mesh.setMatrixAt(id, M4); sizes.setXYZ(id, w, H, dz);
+      const v = k => (sat[k][d * M + b] - sat[k][c * M + b] - sat[k][d * M + a] + sat[k][c * M + a]) / ar;
+      col.setRGB(v(0), v(1), v(2), THREE.SRGBColorSpace); mesh.setColorAt(id, col);
+    }
+  }
+  mesh.count = id; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; sizes.needsUpdate = true;
+  cur.X = X; cur.Z = Z;
+  const cuts = X.n + Z.n - 2, pix = X.n * Z.n;
+  const L = cfg.look, word = (n, w, en) => (w || en) === en ? `${n} ${en.slice(0, -1)}${n === 1 ? '' : 'S'}` : `${n} ${w}`;
+  $('nCuts').textContent = word(cuts, L.cutsWord, 'CUTS');
+  $('nPix').textContent = word(pix.toLocaleString('en'), L.pixelsWord, 'PIXELS').replace(/^1 PIXELS$/, '1 PIXEL');
+  const np = $('nPix'); np.classList.remove('bump'); void np.offsetWidth; np.classList.add('bump');
+}
+function linePos([ax, k]) {
+  const A = ax === 'x' ? cur.X : cur.Z, cuts = ax === 'x' ? cur.cx : cur.cz;
+  let before = 0; for (let i = 0; i < k; i++) if (cuts[i]) before++;
+  return -SIZE / 2 + (k + 1) * A.su + before * A.gap;
+}
+
+function renderQueue() {
+  const Q = $('queue'); Q.innerHTML = '';
+  for (const j of queue.slice(0, 6)) {
+    const el = document.createElement('span'); el.className = 'chip';
+    const gi = giftIcon(j.gift) || srv(j.giftImage); if (gi) el.append(Object.assign(document.createElement('img'), { src: gi, alt: '' }));
+    el.append(document.createTextNode(j.user)); Q.append(el);
+  }
+}
+function enqueue(job) {
+  if (job.priority) { const i = queue.findIndex(q => !q.priority); queue.splice(i < 0 ? queue.length : i, 0, job); } else queue.push(job);
+  renderQueue(); SFX.play('gift'); if (!busy) next();
+}
+function next() {
+  const j = queue.shift();
+  if (!j) { busy = false; renderQueue(); return; }
+  busy = true; start(j);
+}
+
+let conf = [];
+function reveal() {
+  const { job } = cur;
+  const th = $('thAv').getContext('2d'); th.imageSmoothingEnabled = false; th.clearRect(0, 0, 128, 128); th.drawImage(cur.smp.canvas, 0, 0, 128, 128);
+  $('thName').textContent = '@' + job.user;
+  $('thMsg').textContent = cfg.look.thanks.replace('{gift}', (job.display || job.gift).toUpperCase()).replace('{user}', job.user);
+  $('ask').style.display = 'none'; $('thanks').style.display = 'flex'; SFX.play('reveal');
+  if (cfg.look.confetti) {
+    const w = fx.width, h = fx.height;
+    for (let i = 0; i < 180; i++) conf.push({ x: w * (.2 + Math.random() * .6), y: h * (.25 + Math.random() * .3), vx: (Math.random() - .5) * w * .012, vy: -Math.random() * w * .02, c: `hsl(${Math.random() * 360} 90% 62%)`, s: w * (.006 + Math.random() * .008), r: Math.random() * 6, l: 1 });
+  }
+  const el = document.createElement('div'); el.className = 'cut';
+  const slab = document.createElement('div'); slab.className = 'slab';
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false; cx.drawImage(cur.smp.canvas, 0, 0, 128, 128);
+  slab.append(cv);
+  const pl = document.createElement('span'); pl.className = 'plate'; pl.textContent = '@' + job.user;
+  el.append(slab, pl);
+  const cuts = $('cuts'); cuts.prepend(el); while (cuts.children.length > cfg.look.shelfSize) cuts.lastChild.remove();
+}
+
+
+/* ---------------- sound ----------------
+   synthesized by default; drop your own files into the app's "sounds" folder to replace any of them:
+   gift / whoosh / land / chop / reveal / push  (.mp3, .wav or .ogg) */
+const SFX = (() => {
+  let ac = null, master = null, noiseBuf = null, perFrame = 0; const custom = {};
+  const on = k => cfg?.sound?.enabled !== false && cfg?.sound?.[k] !== false;
+  function ctx() {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.connect(ac.destination);
+      const comp = ac.createDynamicsCompressor(); master.disconnect(); master.connect(comp); comp.connect(ac.destination);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    master.gain.value = cfg?.sound?.volume ?? .8;
+    return ac;
+  }
+  function env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
+  function noise(t, dur, filterType, f0, f1, q, peak, a = .003) {
+    const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const f = ac.createBiquadFilter(); f.type = filterType; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ac.createGain(); env(g, t, a, peak, dur);
+    src.connect(f); f.connect(g); g.connect(master); src.start(t, Math.random() * .5); src.stop(t + a + dur + .05);
+  }
+  function tone(t, type, f0, f1, dur, peak, a = .004) {
+    const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ac.createGain(); env(g, t, a, peak, dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + a + dur + .05);
+  }
+  function playCustom(name) {
+    const b = custom[name]; if (!b) return false;
+    const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = name === 'chop' ? .94 + Math.random() * .12 : 1; s.connect(master); s.start(); return true;
+  }
+  const synth = {
+    gift(t) { tone(t, 'sine', 880, 880, .12, .22); tone(t + .08, 'sine', 1318.5, 1318.5, .25, .22); },
+    whoosh(t) { noise(t, .55, 'bandpass', 300, 2600, 1.1, .5, .22); },
+    land(t) { tone(t, 'sine', 120, 42, .38, 1); noise(t, .14, 'lowpass', 900, 200, .7, .6); noise(t, .02, 'highpass', 3000, 3000, .7, .25); },
+    chop(t) {
+      const p = .9 + Math.random() * .2;
+      tone(t, 'sine', 175 * p, 70 * p, .075, .9, .002);          // wooden thock
+      noise(t, .045, 'bandpass', 2600 * p, 1800 * p, .9, .32, .001); // blade bite
+      noise(t, .012, 'highpass', 6000, 6000, .7, .18, .001);       // click
+    },
+    reveal(t) {
+      for (const f of [659.25, 987.77, 1318.51]) { tone(t, 'sine', f, f, 1.5, .2); tone(t, 'sine', f * 2.76, f * 2.76, .35, .035); }
+      [1975.5, 2349.3, 2637, 3136, 3951].forEach((f, i) => tone(t + .06 + i * .055, 'triangle', f, f, .16, .07));
+      noise(t, .25, 'highpass', 5000, 9000, .5, .06, .01);
+    },
+    push(t) { noise(t, .6, 'bandpass', 1800, 300, 1, .45, .12); tone(t, 'sine', 420, 240, .55, .18, .05); },
+  };
+  return {
+    play(name) {
+      if (!on(name)) return;
+      try {
+        ctx(); if (ac.state === 'suspended') { ac.resume(); $('tap').classList.remove('hide'); return; }
+        if (name === 'chop' && ++perFrame > 3) return;
+        if (!playCustom(name)) synth[name](ac.currentTime + .005);
+      } catch {}
+    },
+    frame() { perFrame = 0; },
+    volume() { if (master) master.gain.value = cfg?.sound?.volume ?? .8; },
+    unlock() { try { ctx().resume(); $('tap').classList.add('hide'); } catch {} },
+    async loadCustom() {
+      if (DEMO) return;
+      try { ctx(); } catch { return; }
+      let files = []; try { files = await (await fetch(srv('/api/sounds'))).json(); } catch {}
+      for (const f of files) {
+        const n = f.replace(/\.[^.]+$/, '').toLowerCase(); if (!(n in synth)) continue;
+        try { const r = await fetch(srv(`/sounds/${encodeURIComponent(f)}`)); custom[n] = await ac.decodeAudioData(await r.arrayBuffer()); } catch {}
+      }
+    },
+  };
+})();
+addEventListener('pointerdown', () => SFX.unlock());
+
+/* ---------------- loop ---------------- */
+let last = performance.now();
+function tick(now) {
+  const dt = Math.min(.25, (now - last) / 1000); last = now; SFX.frame();
+  if (cur) { let left = dt, guard = 0; while (cur && left > 0 && guard++ < 400) left = step(left); }
+  R.render(S, C);
+  fxc.clearRect(0, 0, fx.width, fx.height);
+  conf = conf.filter(p => p.l > 0);
+  for (const p of conf) {
+    p.vy += fx.width * .0005; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += .15; p.l -= dt * .45;
+    fxc.save(); fxc.globalAlpha = Math.max(0, Math.min(1, p.l * 2)); fxc.translate(p.x, p.y); fxc.rotate(p.r); fxc.fillStyle = p.c; fxc.fillRect(-p.s / 2, -p.s * .8, p.s, p.s * 1.6); fxc.restore();
+  }
+  requestAnimationFrame(tick);
+}
+function setBlock(ox, oy) { mesh.position.set(ox, oy, 0); }
+function step(dt) {
+  const c = cur;
+  if (c.stage === 'cut') {
+    const cutI = c.order[c.step];
+    if (cutI) { const dur = c.durs[c.step] / 1000, need = (1 - c.phase) * dur; if (dt > need) { cutStep(need); return dt - need; } }
+    cutStep(dt); return 0;
+  }
+  c.t += dt; stepOther(dt); return 0;
+}
+function cutStep(dt) {
+  const c = cur; c.t += dt;
+  {
+    const cutI = c.order[c.step];
+    if (!cutI) { c.stage = 'hold'; c.t = 0; reveal(); return; }
+    const dur = c.durs[c.step]; c.phase += dt * 1000 / dur;
+    const ax = cutI[0]; if ((knife.rotation.y !== 0) !== (ax === 'x')) knifeMode(ax);
+    knife.visible = true;
+    const target = linePos(cutI), ph = Math.min(1, c.phase);
+    const lift = Math.min(1.4, .35 + dur / 450);
+    // move to line while lifted (0-.45), chop down (.45-.7), lift (.7-1)
+    let y;
+    if (ph < .45) { const k = ease(ph / .45); y = c.H + lift; if (ax === 'x') c.kx += (target - c.kx) * Math.min(1, k * 1.6); else c.kz += (target - c.kz) * Math.min(1, k * 1.6); }
+    else if (ph < .7) { const k = (ph - .45) / .25; y = c.H + lift - (c.H + lift - .01) * k * k; if (ax === 'x') c.kx = target; else c.kz = target; }
+    else { const k = (ph - .7) / .3; y = .01 + (c.H + lift) * ease(k) * .6; }
+    if (ax === 'x') knife.position.set(c.kx, y, SIZE / 2 + .55);
+    else knife.position.set(-SIZE / 2 - .55, y, c.kz);
+    if (ph >= .7 && !cutI.hit) { cutI.hit = 1; (ax === 'x' ? c.cx : c.cz)[cutI[1]] = 1; layout(); SFX.play('chop'); }
+    if (c.phase >= .9999) { c.step++; c.phase = 0; }
+  }
+}
+function stepOther(dt) {
+  const c = cur;
+  if (c.stage === 'drop') {
+    // block falls onto the board with a little squash
+    const t = Math.min(1, c.t / .7);
+    const y = t < .75 ? 8 * (1 - (t / .75) ** 2) : Math.sin((t - .75) / .25 * Math.PI) * .25;
+    setBlock(0, y); mesh.scale.set(1, t > .75 && t < .85 ? .9 : 1, 1);
+    if (t >= .75 && !c.landed) { c.landed = 1; SFX.play('land'); }
+    knife.visible = false;
+    if (t >= 1) { mesh.scale.set(1, 1, 1); c.stage = 'cut'; c.t = 0; c.kx = SIZE / 2 + 2.5; c.ky = c.H + 1.6; knifeMode('x'); }
+    return;
+  }
+  if (c.stage === 'hold') {
+    // knife parks to the right of the block, standing
+    knifeMode('x'); const k = Math.min(1, c.t / .5);
+    knife.position.set(c.kx + (SIZE / 2 + .25 - c.kx) * ease(k), .01, SIZE / 2 + .55);
+    if (c.t > (cfg.look.holdSeconds ?? 3)) { c.stage = 'push'; c.t = 0; c.kx = SIZE / 2 + .25; SFX.play('push'); }
+    return;
+  }
+  if (c.stage === 'push') {
+    // knife pushes the finished block off the board to the left
+    const t = Math.min(1, c.t / .9), k = t * t;
+    const dx = -k * 14; setBlock(dx, 0); knife.position.set(SIZE / 2 + .25 + dx, .01, SIZE / 2 + .55);
+    if (t >= 1) { knife.visible = false; S.remove(mesh); cur = null; next(); }
+  }
+}
+requestAnimationFrame(tick);
+
+/* ---------------- server link / demo ---------------- */
+function onConfig(c) { const first = !cfg; cfg = c; applyLook(); SFX.volume(); if (first) SFX.loadCustom(); }
+function link() {
+  let opened = false;
+  const ws = new WebSocket(SRV ? SRV.replace(/^http/, 'ws') : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
+  ws.onopen = () => { opened = true; $('conn').classList.add('hide'); };
+  ws.onclose = () => { $('conn').classList.remove('hide'); $('conn').textContent = SRV ? 'PixelCut app not reachable — is start.bat running? retrying…' : 'server offline — retrying'; setTimeout(link, 2000); };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.t === 'hello') { catalog = m.catalog; onConfig(m.config); }
+    else if (m.t === 'config') onConfig(m.config);
+    else if (m.t === 'catalog') { catalog = m.catalog; renderLegend(); }
+    else if (m.t === 'job' && cfg) enqueue(m.job);
+    else if (m.t === 'sfx') SFX.play(m.name);
+    else if (m.t === 'clear') { queue.length = 0; $('cuts').innerHTML = ''; renderQueue(); }
+  };
+}
+paintWood('#b07a4d'); wallPixels();
+if (DEMO) {
+  catalog = DEMO.catalog; onConfig(DEMO.config); $('demoNote').classList.remove('hide');
+  const fire = name => { const key = name.toLowerCase(), r = cfg.rules[key], g = catalog[key]; const u = DEMO.user();
+    enqueue({ user: u.name, avatar: u.img, gift: g.name, display: r.display || '', resolution: r.resolution, seconds: r.seconds, priority: r.action === 'skip', label: r.label }); };
+  $('legend').addEventListener('click', e => { const g = e.target.closest('.g'); if (g) fire(g.dataset.gift); });
+  const keys = Object.keys(cfg.rules); fire('Finger Heart'); fire('Rose');
+  setInterval(() => { if (queue.length < 2 && Math.random() < .5) { const t = Math.random(); fire(catalog[keys[t < .45 ? 0 : t < .8 ? 1 : t < .95 ? 2 : 3]].name); } }, 3000);
+} else link();
+</script>
+</body>
+</html>
